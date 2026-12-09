@@ -32,7 +32,7 @@ A personal academic portfolio for **SITE 1101 — Principles of Information Syst
 ## Project structure
 
 ```text
-My-Repository/
+testacc-gif.github.io/
 ├── index.html
 ├── about.html
 ├── projects.html
@@ -65,9 +65,9 @@ Then visit `http://localhost:8000`. No package installation or build step is req
 
 ## GitHub repository
 
-- Repository: [testacc-gif/My-Repository](https://github.com/testacc-gif/My-Repository)
+- Repository: [testacc-gif/testacc-gif.github.io](https://github.com/testacc-gif/testacc-gif.github.io)
 - Profile: [github.com/testacc-gif](https://github.com/testacc-gif)
-- Expected GitHub Pages address: <https://testacc-gif.github.io/My-Repository/>
+- Expected GitHub Pages address: <https://testacc-gif.github.io/>
 
 The repository is public. GitHub Pages deployment has not been verified by this project setup.
 
