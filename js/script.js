@@ -122,31 +122,173 @@ window.addEventListener('scroll', updateScrollProgress, { passive: true });
 window.addEventListener('resize', updateScrollProgress);
 updateScrollProgress();
 
-const journeyItems = Array.from(document.querySelectorAll('.journey-item'));
-const journeyProgress = document.querySelector('.journey-progress');
-const journeyCount = document.querySelector('[data-journey-count]');
+const penaltyGame = document.querySelector('[data-penalty-game]');
 
-function updateJourneyProgress() {
-  if (!journeyProgress || journeyItems.length === 0) {
-    return;
+if (penaltyGame) {
+  const achievementData = [
+    { title: 'Starting My Academic Journey', description: 'I started my study career at School № 301.' },
+    { title: 'Kangaroo Math Olympiad — 1st Place', description: 'As an ambitious student to mathematics, I often participated in olympiads and competitions. My first step was getting 1st place in Kangaroo Math Olympiad.' },
+    { title: 'Lutfi Zade-Math Olympiad', description: 'Next, I took part in Lutfi Zade-Math Olympiad and got a place in front-runners.' },
+    { title: 'Chemistry Olympiad — 3rd Place', description: 'I also participated in chemistry olympiads and got the 3rd place.' },
+    { title: 'ADA University', description: 'After graduating from high school, I decided to continue my study career at ADA University.' }
+  ];
+  const scene = penaltyGame.querySelector('[data-game-scene]');
+  const goalkeeper = penaltyGame.querySelector('[data-goalkeeper]');
+  const aimButtons = Array.from(penaltyGame.querySelectorAll('[data-aim]'));
+  const shootButton = penaltyGame.querySelector('[data-shoot]');
+  const restartButton = penaltyGame.querySelector('[data-restart]');
+  const status = penaltyGame.querySelector('[data-game-status]');
+  const sceneResult = penaltyGame.querySelector('[data-scene-result]');
+  const achievementList = penaltyGame.querySelector('[data-achievement-list]');
+  const emptyAchievements = penaltyGame.querySelector('[data-achievement-empty]');
+  const finale = penaltyGame.querySelector('[data-game-finale]');
+  let attempts = 0;
+  let goals = 0;
+  let aim = 'center';
+  let shotInProgress = false;
+
+  function updateScoreboard() {
+    penaltyGame.querySelector('[data-attempt-count]').textContent = String(attempts);
+    penaltyGame.querySelector('[data-goal-count]').textContent = String(goals);
+    penaltyGame.querySelector('[data-remaining-count]').textContent = String(5 - attempts);
+    penaltyGame.querySelector('[data-achievement-count]').textContent = String(goals);
   }
 
-  const openCount = journeyItems.filter((item) => item.open).length;
-  const percentage = (openCount / journeyItems.length) * 100;
-  const progressBar = journeyProgress.querySelector('span');
+  function revealAchievements() {
+    achievementList.replaceChildren();
+    achievementData.forEach((achievement, index) => {
+      const unlocked = index < goals;
+      const card = document.createElement('li');
+      card.className = `achievement-card ${unlocked ? 'is-unlocked' : 'is-locked'}`;
+      const badge = document.createElement('span');
+      badge.className = 'achievement-badge';
+      badge.textContent = String(index + 1).padStart(2, '0');
+      const copy = document.createElement('div');
+      copy.className = 'achievement-copy';
+      const label = document.createElement('span');
+      label.className = 'achievement-unlocked-label';
+      label.textContent = unlocked ? 'MILESTONE UNLOCKED' : 'LOCKED MILESTONE';
+      const title = document.createElement('h3');
+      title.textContent = unlocked ? achievement.title : `Achievement ${index + 1}`;
+      const description = document.createElement('p');
+      description.textContent = unlocked ? achievement.description : 'Score a successful penalty to reveal this milestone.';
+      copy.append(label, title, description);
+      card.append(badge, copy);
+      achievementList.append(card);
+    });
+    emptyAchievements.hidden = goals > 0;
+  }
 
-  journeyProgress.setAttribute('aria-valuenow', String(openCount));
-  journeyProgress.setAttribute('aria-valuetext', `${openCount} of ${journeyItems.length} journey markers open`);
-  if (progressBar) {
-    progressBar.style.width = `${percentage}%`;
+  function resetScene() {
+    scene.classList.remove('is-shooting', 'has-goal', 'was-saved', 'was-missed');
+    goalkeeper.classList.remove('is-diving-left', 'is-diving-center', 'is-diving-right');
+    sceneResult.textContent = '';
   }
-  if (journeyCount) {
-    journeyCount.textContent = `${openCount} / ${journeyItems.length} MARKERS OPEN`;
-  }
+
+  aimButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (shotInProgress || attempts >= 5) {
+        return;
+      }
+
+      aim = button.dataset.aim;
+      aimButtons.forEach((option) => {
+        const selected = option === button;
+        option.classList.toggle('is-selected', selected);
+        option.setAttribute('aria-pressed', String(selected));
+      });
+      status.textContent = `Aim is set to ${aim}. Take your shot when ready.`;
+    });
+  });
+
+  shootButton.addEventListener('click', () => {
+    if (shotInProgress || attempts >= 5) {
+      return;
+    }
+
+    shotInProgress = true;
+    attempts += 1;
+    updateScoreboard();
+    shootButton.disabled = true;
+    resetScene();
+
+    const goalkeeperDirection = ['left', 'center', 'right'][Math.floor(Math.random() * 3)];
+    const isMiss = Math.random() < 0.1;
+    const isGoal = !isMiss && goalkeeperDirection !== aim;
+    const directions = {
+      left: ['-76px', '-170px'],
+      center: ['0px', '-195px'],
+      right: ['76px', '-170px']
+    };
+
+    scene.style.setProperty('--shot-x', directions[aim][0]);
+    scene.style.setProperty('--shot-y', isMiss ? '-245px' : directions[aim][1]);
+    goalkeeper.classList.add(`is-diving-${goalkeeperDirection}`);
+    scene.classList.add('is-shooting');
+
+    if (isGoal) {
+      scene.classList.add('has-goal');
+      sceneResult.textContent = 'GOAL';
+    } else if (isMiss) {
+      scene.classList.add('was-missed');
+      sceneResult.textContent = 'WIDE';
+    } else {
+      scene.classList.add('was-saved');
+      sceneResult.textContent = 'SAVED';
+    }
+
+    window.setTimeout(() => {
+      scene.classList.remove('is-shooting');
+      goalkeeper.classList.remove('is-diving-left', 'is-diving-center', 'is-diving-right');
+      if (isGoal) {
+        goals += 1;
+        revealAchievements();
+        status.textContent = `Goal! ${achievementData[goals - 1].title} unlocked.`;
+      } else if (isMiss) {
+        status.textContent = 'The shot went wide. No achievement unlocked.';
+      } else {
+        status.textContent = 'Saved by the goalkeeper. No achievement unlocked.';
+      }
+
+      updateScoreboard();
+      shotInProgress = false;
+
+      if (attempts === 5) {
+        shootButton.disabled = true;
+        finale.hidden = false;
+        penaltyGame.querySelector('[data-final-score]').textContent = `${goals} / 5`;
+        penaltyGame.querySelector('[data-final-summary]').textContent = `${goals} successful ${goals === 1 ? 'penalty' : 'penalties'} and ${goals} ${goals === 1 ? 'achievement' : 'achievements'} unlocked.`;
+        status.textContent = 'Challenge complete. Restart to play again.';
+      } else {
+        shootButton.disabled = false;
+      }
+    }, 850);
+  });
+
+  restartButton.addEventListener('click', () => {
+    attempts = 0;
+    goals = 0;
+    aim = 'center';
+    shotInProgress = false;
+    aimButtons.forEach((button) => {
+      const selected = button.dataset.aim === aim;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    achievementList.replaceChildren();
+    emptyAchievements.hidden = false;
+    finale.hidden = true;
+    shootButton.disabled = false;
+    scene.style.removeProperty('--shot-x');
+    scene.style.removeProperty('--shot-y');
+    resetScene();
+    updateScoreboard();
+    status.textContent = 'Aim is set to center. Choose a direction and take your first shot.';
+  });
+
+  revealAchievements();
+  updateScoreboard();
 }
-
-journeyItems.forEach((item) => item.addEventListener('toggle', updateJourneyProgress));
-updateJourneyProgress();
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const cursorAura = document.querySelector('.cursor-aura');
