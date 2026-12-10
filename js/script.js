@@ -212,43 +212,27 @@ if (penaltyGame) {
     shootButton.disabled = true;
     resetScene();
 
-    const goalkeeperDirection = ['left', 'center', 'right'][Math.floor(Math.random() * 3)];
-    const isMiss = Math.random() < 0.1;
-    const isGoal = !isMiss && goalkeeperDirection !== aim;
+    const goalkeeperDirection = aim;
     const directions = {
-      left: ['-76px', '-170px'],
+      left: [`-${Math.round(scene.clientWidth * 0.26)}px`, '-205px'],
       center: ['0px', '-195px'],
-      right: ['76px', '-170px']
+      right: [`${Math.round(scene.clientWidth * 0.26)}px`, '-205px']
     };
 
     scene.style.setProperty('--shot-x', directions[aim][0]);
-    scene.style.setProperty('--shot-y', isMiss ? '-245px' : directions[aim][1]);
+    scene.style.setProperty('--shot-y', directions[aim][1]);
     goalkeeper.classList.add(`is-diving-${goalkeeperDirection}`);
     scene.classList.add('is-shooting');
 
-    if (isGoal) {
-      scene.classList.add('has-goal');
-      sceneResult.textContent = 'GOAL';
-    } else if (isMiss) {
-      scene.classList.add('was-missed');
-      sceneResult.textContent = 'WIDE';
-    } else {
-      scene.classList.add('was-saved');
-      sceneResult.textContent = 'SAVED';
-    }
+    scene.classList.add('has-goal');
+    sceneResult.textContent = 'GOAL';
 
     window.setTimeout(() => {
       scene.classList.remove('is-shooting');
       goalkeeper.classList.remove('is-diving-left', 'is-diving-center', 'is-diving-right');
-      if (isGoal) {
-        goals += 1;
-        revealAchievements();
-        status.textContent = `Goal! ${achievementData[goals - 1].title} unlocked.`;
-      } else if (isMiss) {
-        status.textContent = 'The shot went wide. No achievement unlocked.';
-      } else {
-        status.textContent = 'Saved by the goalkeeper. No achievement unlocked.';
-      }
+      goals += 1;
+      revealAchievements();
+      status.textContent = `Goal! ${achievementData[goals - 1].title} unlocked.`;
 
       updateScoreboard();
       shotInProgress = false;
@@ -262,7 +246,7 @@ if (penaltyGame) {
       } else {
         shootButton.disabled = false;
       }
-    }, 850);
+    }, 1100);
   });
 
   restartButton.addEventListener('click', () => {

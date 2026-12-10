@@ -16,7 +16,7 @@ A personal academic portfolio for **SITE 1101 — Principles of Information Syst
 - Football penalty game with five attempts, three aim directions, a diving goalkeeper, animated shot result, live score, remaining attempts, end-of-game score, and restart.
 - The game reveals at most five academic achievements in chronological order, one for each scored goal. Achievements are not saved after restarting or leaving the page.
 - Responsive layouts, keyboard focus styling, reduced-motion support, and no external libraries or runtime dependencies.
-- CSS-generated project visual placeholders, explicitly labeled as placeholders until original photos are added.
+- The three supplied project photographs, displayed in the existing project-card image areas.
 
 ## Academic achievements
 
@@ -66,10 +66,13 @@ testacc-gif.github.io/
 │   └── script.js
 └── assets/
     └── images/
-        └── profile.webp
+        ├── profile.webp
+        ├── prjct1.webp
+        ├── prjct2.webp
+        └── prjct3.webp
 ```
 
-The supplied portrait is in `assets/images/profile.webp`; the original `gitavatar.webp` at the repository root is preserved. Project photos have not been provided, so the project cards use CSS-drawn placeholders rather than invented images or broken image references.
+The supplied portrait is in `assets/images/profile.webp`; the original `gitavatar.webp` at the repository root is preserved. The project photographs are in `assets/images/prjct1.webp`, `prjct2.webp`, and `prjct3.webp`, in project order.
 
 ## Run locally
 
@@ -84,7 +87,7 @@ Then visit `http://localhost:8000`. No package installation or build step is nee
 ## Replace images
 
 - **Profile portrait:** replace `assets/images/profile.webp` with the new image, keeping that filename, or update the image source in `index.html`.
-- **Project photos:** when available, add original images to `assets/images/` with descriptive names such as `logic-gates.jpg`, `coding-outreach.jpg`, and `lego-robotics.jpg`. Replace the corresponding labeled `.project-visual` placeholder in `projects.html` with an `<img>` element and accurate alt text. Do not label placeholders as photographs.
+- **Project photos:** replace `assets/images/prjct1.webp`, `prjct2.webp`, or `prjct3.webp` with the corresponding original photograph, keeping its filename, or update the matching image source and alt text in `projects.html`.
 
 ## GitHub repository and Pages
 

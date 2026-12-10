@@ -429,6 +429,7 @@ img, svg { display: block; max-width: 100%; }
 .project-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface-soft); box-shadow: var(--shadow); transition: border-color .25s ease, box-shadow .25s ease; }
 .project-card:hover { border-color: var(--line-strong); box-shadow: 0 28px 75px rgba(0, 0, 0, .22); }
 .project-visual { position: relative; display: grid; height: 230px; overflow: hidden; place-items: center; border-bottom: 1px solid var(--line); background: var(--surface-raised); }
+.project-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .project-visual::before { position: absolute; inset: 0; opacity: .52; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse at center, #000, transparent 72%); content: ""; }
 .logic-visual { background: radial-gradient(ellipse at 50% 70%, rgba(71, 120, 201, .16), transparent 58%), var(--surface-raised); }
 .code-visual { background: radial-gradient(ellipse at 65% 40%, rgba(137, 100, 222, .16), transparent 57%), var(--surface-raised); }
@@ -753,8 +754,8 @@ img, svg { display: block; max-width: 100%; }
   .keeper { transform: translateX(-50%) scale(.86); }
   .keeper.is-diving-left { animation-name: keeper-dive-left-mobile; }
   .keeper.is-diving-right { animation-name: keeper-dive-right-mobile; }
-  @keyframes keeper-dive-left-mobile { 55%, 100% { transform: translateX(calc(-50% - 45px)) rotate(-40deg) scale(.82); } }
-  @keyframes keeper-dive-right-mobile { 55%, 100% { transform: translateX(calc(-50% + 45px)) rotate(40deg) scale(.82); } }
+  @keyframes keeper-dive-left-mobile { 55%, 100% { transform: translateX(calc(-50% - 26px)) rotate(-40deg) scale(.82); } }
+  @keyframes keeper-dive-right-mobile { 55%, 100% { transform: translateX(calc(-50% + 26px)) rotate(40deg) scale(.82); } }
   .game-player { left: 35%; transform: scale(.86); transform-origin: bottom center; }
   .game-controls { align-items: stretch; flex-direction: column; gap: 15px; padding: 17px 3px 7px; }
   .aim-options { display: grid; grid-template-columns: repeat(3, 1fr); }
