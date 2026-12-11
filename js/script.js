@@ -144,6 +144,7 @@ if (penaltyGame) {
   const finale = penaltyGame.querySelector('[data-game-finale]');
   let attempts = 0;
   let goals = 0;
+  let unlockedAchievements = 0;
   let aim = 'center';
   let shotInProgress = false;
 
@@ -151,13 +152,13 @@ if (penaltyGame) {
     penaltyGame.querySelector('[data-attempt-count]').textContent = String(attempts);
     penaltyGame.querySelector('[data-goal-count]').textContent = String(goals);
     penaltyGame.querySelector('[data-remaining-count]').textContent = String(5 - attempts);
-    penaltyGame.querySelector('[data-achievement-count]').textContent = String(goals);
+    penaltyGame.querySelector('[data-achievement-count]').textContent = String(unlockedAchievements);
   }
 
   function revealAchievements() {
     achievementList.replaceChildren();
     achievementData.forEach((achievement, index) => {
-      const unlocked = index < goals;
+      const unlocked = index < unlockedAchievements;
       const card = document.createElement('li');
       card.className = `achievement-card ${unlocked ? 'is-unlocked' : 'is-locked'}`;
       const badge = document.createElement('span');
@@ -171,12 +172,12 @@ if (penaltyGame) {
       const title = document.createElement('h3');
       title.textContent = unlocked ? achievement.title : `Achievement ${index + 1}`;
       const description = document.createElement('p');
-      description.textContent = unlocked ? achievement.description : 'Score a successful penalty to reveal this milestone.';
+      description.textContent = unlocked ? achievement.description : 'Take a penalty shot to reveal this milestone.';
       copy.append(label, title, description);
       card.append(badge, copy);
       achievementList.append(card);
     });
-    emptyAchievements.hidden = goals > 0;
+    emptyAchievements.hidden = unlockedAchievements > 0;
   }
 
   function resetScene() {
@@ -208,7 +209,9 @@ if (penaltyGame) {
 
     shotInProgress = true;
     attempts += 1;
+    unlockedAchievements += 1;
     updateScoreboard();
+    revealAchievements();
     shootButton.disabled = true;
     resetScene();
 
@@ -231,7 +234,6 @@ if (penaltyGame) {
       scene.classList.remove('is-shooting');
       goalkeeper.classList.remove('is-diving-left', 'is-diving-center', 'is-diving-right');
       goals += 1;
-      revealAchievements();
       status.textContent = `Goal! ${achievementData[goals - 1].title} unlocked.`;
 
       updateScoreboard();
@@ -241,7 +243,7 @@ if (penaltyGame) {
         shootButton.disabled = true;
         finale.hidden = false;
         penaltyGame.querySelector('[data-final-score]').textContent = `${goals} / 5`;
-        penaltyGame.querySelector('[data-final-summary]').textContent = `${goals} successful ${goals === 1 ? 'penalty' : 'penalties'} and ${goals} ${goals === 1 ? 'achievement' : 'achievements'} unlocked.`;
+        penaltyGame.querySelector('[data-final-summary]').textContent = `${goals} successful ${goals === 1 ? 'penalty' : 'penalties'} and ${unlockedAchievements} ${unlockedAchievements === 1 ? 'achievement' : 'achievements'} unlocked.`;
         status.textContent = 'Challenge complete. Restart to play again.';
       } else {
         shootButton.disabled = false;
@@ -252,6 +254,7 @@ if (penaltyGame) {
   restartButton.addEventListener('click', () => {
     attempts = 0;
     goals = 0;
+    unlockedAchievements = 0;
     aim = 'center';
     shotInProgress = false;
     aimButtons.forEach((button) => {
